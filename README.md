@@ -12,7 +12,6 @@ cd PSUTI-DevOps-Lab5
 ## Запуск проекта
 
 Для запуска нужен Docker. В корне проекта выполните:
-``bash
 docker compose up -d --build
 
 ## Как проверить работу
