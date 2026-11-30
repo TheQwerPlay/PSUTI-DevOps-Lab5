@@ -6,14 +6,14 @@
 ## Установка
 
 1. Клонируйте репозиторий:
-```bash
+``bash
 git clone git@github.com:TheQwerPlay/PSUTI-DevOps-Lab5.git
 cd PSUTI-DevOps-Lab5
 
 ## Запуск проекта
 
 Для запуска нужен Docker. В корне проекта выполните:
-```bash
+``bash
 docker compose up -d --build
 
 ## Как проверить работу
@@ -22,12 +22,12 @@ docker compose ps
 "Все три сервиса должны иметь статус Up (healthy)."
 
 ## Как открыть сайт
-Узнайте актуальный IP вашего сервера
+1. Узнайте актуальный IP вашего сервера
 ip -br a
 Откройте в браузере:
 http://192.168.x.x:8080
 
-Через localhost (SSH-туннель)
+2. Через localhost (SSH-туннель)
 ssh -L 8080:localhost:8080 пользователь@IP-сервера
 Затем откройте в браузере:
 http://localhost:8080
