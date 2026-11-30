@@ -20,3 +20,14 @@ docker compose up -d --build
 
 docker compose ps
 "Все три сервиса должны иметь статус Up (healthy)."
+
+## Как открыть сайт
+Узнайте актуальный IP вашего сервера
+ip -br a
+Откройте в браузере:
+http://192.168.x.x:8080
+
+Через localhost (SSH-туннель)
+ssh -L 8080:localhost:8080 пользователь@IP-сервера
+Затем откройте в браузере:
+http://localhost:8080
