@@ -1,56 +1,36 @@
 services:
-  
-  # Сервис 1: База данных PostgreSQL
   db:
-    image: postgis/postgis:17-3.6  # Скачиваем готовый образ базы данных
-    environment:  # Настройки базы данных
-      POSTGRES_DB: kazan_events
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    volumes:
-      - db_data:/var/lib/postgresql/data
+    image: postgis/postgis:17-3.6
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=kazan_events
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
-    restart: unless-stopped  # Автоматически перезапускать, если упала
 
-  # Сервис 2: Бэкенд (серверная часть на Python/FastAPI)
   backend:
     image: ghcr.io/nelkor/kazan-events:latest
     ports:
       - "8001:8000"
     environment:
-      PG_HOST: db
-      PG_PORT: 5432
-      PG_DB_NAME: kazan_events
-      PG_USER_NAME: postgres
-      PG_USER_PASSWORD: postgres
-      SEED_MODE: sample
+      - PG_DB_NAME=kazan_events
+      - PG_USER_NAME=postgres
+      - PG_USER_PASSWORD=postgres
+      - PG_HOST=db
+      - PG_PORT=5432
     depends_on:
       db:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health/ready"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    restart: unless-stopped
 
-  # Сервис 3: Nginx (веб-сервер, который раздаёт наш сайт)
   frontend:
-    image: nginx:stable-alpine
+    image: nginx:alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
       - "8080:80"
-    volumes:
-      - "./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro"
-      - "./frontend:/usr/share/nginx/html:ro"
     depends_on:
       - backend
-    restart: unless-stopped
-
-# Хранилище для данных базы данных
-volumes:
-  db_data:
