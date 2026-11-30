@@ -18,14 +18,15 @@ services:
 
   # Сервис 2: Бэкенд (серверная часть на Python/FastAPI)
   backend:
-    image: ghcr.io/nelkor/kazan-events:latest  # Готовый образ бэкенда
-    environment:  # Настройки подключения к базе данных
-      PG_HOST: db                    # Адрес базы данных
-      PG_PORT: 5432                  # Порт базы данных
-      PG_DB_NAME: kazan_events       # Название базы данных
-      PG_USER_NAME: postgres         # Имя пользователя
-      PG_USER_PASSWORD: postgres     # Пароль
-      SEED_MODE: sample              # Заполнить базу тестовыми данными
+    image: ghcr.io/nelkor/kazan-events:latest
+    ports:
+      - "8001:8000"
+    environment:
+      PG_DB_NAME: kazan_events
+      PG_USER_NAME: postgres
+      PG_USER_PASSWORD: postgres
+      PG_HOST: db
+      PG_PORT: 5432
     depends_on:
       db:
         condition: service_healthy
@@ -39,9 +40,7 @@ services:
 
   # Сервис 3: Nginx (веб-сервер, который раздаёт наш сайт)
   frontend:
-    image: nginx:stable-alpine       # Скачиваем готовый образ Nginx
-    ports:
-      - "8080:80"                    
+    image: nginx:stable-alpine       # Скачиваем готовый образ Nginx                   
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro  # Подключаем наш конфиг Nginx
       - ./frontend:/usr/share/nginx/html:ro                      # Подключаем папку с сайтом
