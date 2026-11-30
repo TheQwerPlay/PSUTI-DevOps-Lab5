@@ -117,23 +117,34 @@ document.getElementById('confirm-booking').addEventListener('click', async () =>
 // ---------- БРОНИРОВАНИЕ ----------
 async function createReservation(eventId, quantity) {
     const idempotencyKey = generateIdempotencyKey();
+    
     try {
         const response = await fetch(`${API_BASE}/reservations`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-            body: JSON.stringify({ event_id: eventId, quantity })
+            headers: {
+                'Content-Type': 'application/json',
+                'Idempotency-Key': idempotencyKey
+            },
+            body: JSON.stringify({
+                event_id: eventId,
+                quantity: quantity
+            })
         });
+        
         if (!response.ok) {
-            let msg = 'Ошибка бронирования';
-            try { const e = await response.json(); msg = e.detail || msg; } catch (_) {}
-            throw new Error(msg);
+            const error = await response.json();
+            throw new Error(error.detail || 'Ошибка бронирования');
         }
-        const created = await response.json();
-        showNotification(`Забронировано ${created.quantity} бил. на ${created.total_price_rub} ₽`);
-        loadEvents();      // обновить остатки
-        loadReservations(); // обновить список бронирований
+        
+        showNotification(`Успешно забронировано ${quantity} билет(ов)!`);
+        
+        // Автоматически переключаемся на вкладку "Мои бронирования"
+        showSection('reservations');
+        await loadReservations();
+        
     } catch (error) {
         showNotification(error.message, 'error');
+        console.error(error);
     }
 }
 
