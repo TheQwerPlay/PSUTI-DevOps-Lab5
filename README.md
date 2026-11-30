@@ -17,3 +17,6 @@ cd PSUTI-DevOps-Lab5
 docker compose up -d --build
 
 ## Как проверить работу
+
+docker compose ps
+"Все три сервиса должны иметь статус Up (healthy)."
