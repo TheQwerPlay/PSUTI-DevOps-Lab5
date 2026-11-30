@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Казанские события - Бронирование билетов</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>🎭 Казанские события</h1>
+        <nav>
+            <button id="show-events" class="nav-btn active">События</button>
+            <button id="show-reservations" class="nav-btn">Мои бронирования</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="events-section">
+            <h2>Доступные события</h2>
+            <div id="events-list" class="cards-grid"></div>
+            <div id="events-loading" class="loading">Загрузка событий...</div>
+        </section>
+
+        <section id="reservations-section" class="hidden">
+            <h2>Мои бронирования</h2>
+            <div id="reservations-list"></div>
+            <div id="reservations-loading" class="loading">Загрузка бронирований...</div>
+        </section>
+    </main>
+
+    <div id="booking-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="modal-event-title"></h2>
+            <p id="modal-event-info"></p>
+            <label for="ticket-quantity">Количество билетов:</label>
+            <input type="number" id="ticket-quantity" min="1" max="10" value="1">
+            <div class="modal-buttons">
+                <button id="confirm-booking" class="btn-primary">Забронировать</button>
+                <button id="cancel-booking" class="btn-secondary">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

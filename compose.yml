@@ -1,0 +1,56 @@
+services:
+  
+  # Сервис 1: База данных PostgreSQL
+  db:
+    image: postgis/postgis:17-3.6  # Скачиваем готовый образ базы данных
+    environment:  # Настройки базы данных
+      POSTGRES_DB: kazan_events      # Название базы данных
+      POSTGRES_USER: postgres        # Имя пользователя
+      POSTGRES_PASSWORD: postgres    # Пароль
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # Сохраняем данные базы
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped  # Автоматически перезапускать, если упала
+
+  # Сервис 2: Бэкенд (серверная часть на Python/FastAPI)
+  backend:
+    image: ghcr.io/nelkor/kazan-events:latest  # Готовый образ бэкенда
+    environment:  # Настройки подключения к базе данных
+      PG_HOST: db                    # Адрес базы данных
+      PG_PORT: 5432                  # Порт базы данных
+      PG_DB_NAME: kazan_events       # Название базы данных
+      PG_USER_NAME: postgres         # Имя пользователя
+      PG_USER_PASSWORD: postgres     # Пароль
+      SEED_MODE: sample              # Заполнить базу тестовыми данными
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # Сервис 3: Nginx (веб-сервер, который раздаёт наш сайт)
+  frontend:
+    image: nginx:stable-alpine       # Скачиваем готовый образ Nginx
+    ports:
+      - "8080:80"                    
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro  # Подключаем наш конфиг Nginx
+      - ./frontend:/usr/share/nginx/html:ro                      # Подключаем папку с сайтом
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend                      # Ждём запуска бэкенда перед стартом
+    restart: unless-stopped
+
+# Хранилище для данных базы данных
+volumes:
+  postgres_data:
