@@ -6,7 +6,6 @@
 ## Установка
 
 1. Клонируйте репозиторий:
-```bash
 git clone git@github.com:TheQwerPlay/PSUTI-DevOps-Lab5.git
 cd PSUTI-DevOps-Lab5
 
